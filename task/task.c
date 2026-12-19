@@ -94,11 +94,6 @@ void M2006_Receive(M2006_TypeDef *dst, uint8_t *data)
     dst->MchanicalAngle = (uint16_t)((data[0] << 8) | data[1]);
     dst->Speed = (int16_t)((data[2] << 8) | data[3]);
     wheel_fb_tick[idx] = xTaskGetTickCount();   // 反馈新鲜度由轮子任务判断
-
-    // 首帧只对齐基准，不做多圈展开：
-    // 此时 LsatAngle 还是复位值 0，机械角可能是任意值，按 diff 判圈会让 r 跳变、
-    // Angle 突然偏一整圈（8192），上位机的里程计/LQR 会吃到一次跳变。
-    // wheel_fb_ok 同时是该轮“已有反馈”的标志，轮子任务据此决定能否输出力矩。
     if (wheel_fb_ok[idx] == 0) {
         wheel_fb_ok[idx] = 1;
         dst->r = 0;

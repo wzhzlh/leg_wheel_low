@@ -26,7 +26,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "../../task/task.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -58,7 +58,21 @@ const osThreadAttr_t defaultTask_attributes = {
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
+static TaskHandle_t motor_init_task_Handle;
+static TaskHandle_t wheel_control_task_Handle;
+static TaskHandle_t joint_control_task_Handle;
+static TaskHandle_t state_send_task_Handle;
+static TaskHandle_t target_receive_task_Handle;
 
+void task_init(void)
+{
+  /* 关节电机初始化任务优先级高于控制任务，先完成 SetMode/Enable */
+  (void)xTaskCreate(motor_init_task, "motor_init_task", 256, NULL, 2, &motor_init_task_Handle);
+  (void)xTaskCreate(wheel_control_task, "wheel_control_task", 128, NULL, 1, &wheel_control_task_Handle);
+  (void)xTaskCreate(joint_control_task, "joint_control_task", 128, NULL, 1, &joint_control_task_Handle);
+  (void)xTaskCreate(state_send_task, "state_send_task", 128, NULL, 1, &state_send_task_Handle);
+  (void)xTaskCreate(target_receive_task, "target_receive_task", 128, NULL, 1, &target_receive_task_Handle);
+}
 /* USER CODE END FunctionPrototypes */
 
 void StartDefaultTask(void *argument);
